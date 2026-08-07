@@ -21,6 +21,7 @@
 | เขียน prompt ที่ทำงานได้จริง | [เขียน task contract](#5-เขียน-task-contract-แทน-prompt-กว้างๆ) |
 | สอนกติกาและขั้นตอนให้ Devin จำ | [เลือก AGENTS.md, Knowledge, Skills และ Playbooks](#6-เลือก-agentsmd-knowledge-skills-และ-playbooks-ให้ถูกชั้น) |
 | ใช้จาก terminal | [Devin CLI](#8-ใช้-devin-cli-และ-handoff-อย่างปลอดภัย) |
+| ทำงาน Git/branch/PR ให้ปลอดภัย | [Git contract สำหรับ Devin](#git-contract-สำหรับ-devin) |
 | แบ่ง migration หรือ backlog หลายงาน | [ขนานงานอย่างมีโครงสร้าง](#9-ขนานงานอย่างมีโครงสร้าง) |
 | ตั้ง automation หรือเรียก API | [เชื่อมเข้ากับ SDLC](#11-เชื่อม-devin-เข้ากับ-sdlc-automation-และ-api) |
 | คุม secrets, สิทธิ์ และ production | [Security และ approval boundaries](#12-security-secrets-และ-approval-boundaries) |
@@ -499,6 +500,127 @@ invariant ที่ต้องรักษา และคำสั่งที
 - session size และ usage เทียบกับงานชนิดเดียวกัน
 
 เก็บเฉพาะบทเรียนที่ใช้ซ้ำได้กลับเข้า blueprint, `AGENTS.md`, Knowledge หรือ Skill
+
+### Git contract สำหรับ Devin
+
+Git ไม่ใช่แค่ชุดคำสั่ง แต่เป็นเส้นทางของหลักฐาน: **working tree → staging area → local repository → remote/PR** ทุกครั้งที่ให้ Devin แก้ repo ให้ระบุว่าอยู่จุดไหนของเส้นทางนี้ และต้องส่งหลักฐานอะไรกลับมา การแยก branch, การเลือกไฟล์เข้า staging และการ review diff ทำให้เราย้อนกลับหรืออธิบายการเปลี่ยนแปลงได้โดยไม่ต้องพึ่งคำสรุปของ agent
+
+#### Preflight: อ่านสถานะก่อนแตะไฟล์
+
+ให้ Devin รันคำสั่งที่ไม่เปลี่ยน state ก่อนเสมอ แล้วส่งผลลัพธ์กลับมาในรายงาน:
+
+```bash
+git status --short
+git branch --show-current
+git log --oneline --decorate -5
+git diff --stat
+git diff --cached --stat
+```
+
+ถ้า working tree มีงานเดิมอยู่แล้ว ให้ถือว่างานนั้นเป็นของผู้ใช้: ห้าม reset, checkout, clean, stash หรือเขียนทับจนกว่าจะตรวจ scope และได้ approval ที่เหมาะสม หากไม่รู้ว่าไฟล์ใดเป็นของ task ให้หยุดและถาม ไม่ควรเดาจากชื่อไฟล์อย่างเดียว
+
+#### Bootstrap: ตั้งค่า repo ใหม่โดยไม่เผลอเก็บไฟล์ลับ
+
+ตั้ง identity ครั้งเดียวต่อเครื่อง ส่วน `git init` ทำครั้งเดียวต่อ repo และควรให้เจ้าของเครื่องเป็นผู้ยืนยันค่า identity เอง:
+
+```bash
+git --version
+git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
+git config --global --list
+```
+
+ถ้าเป็นโฟลเดอร์ใหม่ ให้สร้างและตรวจ `.gitignore` ก่อน stage ไฟล์ เช่น `node_modules/`, `.env`, `dist/` และ `.DS_Store` จากนั้นค่อยเริ่มประวัติ:
+
+```bash
+cd <project>
+git init
+git branch -M main
+git status --short
+git add -- path/to/reviewed-file path/to/reviewed-dir/
+git diff --cached --stat
+git commit -m "chore: initialize repository"
+```
+
+อย่าให้ agent ใช้ `git add .` แบบอัตโนมัติใน repo ที่มีไฟล์อยู่แล้ว ให้ระบุ path หลังตรวจ `.gitignore` และ staged diff; การตั้งค่า `--global` ก็ไม่ควรถูกทำแทนผู้ใช้บนเครื่องที่มี policy จัดการ identity อยู่แล้ว
+
+#### Remote map: fetch, pull และ push ไม่เหมือนกัน
+
+| ต้องการ | คำสั่งที่แนะนำ | ผลลัพธ์/ข้อควรระวัง |
+|---|---|---|
+| ดูว่า remote ชี้ไปที่ใด | `git remote -v` | อ่านอย่างเดียว; ตรวจ URL ก่อนส่งข้อมูล |
+| รับข้อมูล branch ล่าสุดโดยไม่แตะ working tree | `git fetch origin` | อัปเดต remote-tracking refs แต่ยังไม่ merge |
+| รวมการเปลี่ยนแปลงแบบไม่สร้าง merge อัตโนมัติ | `git pull --ff-only origin <branch>` | ถ้า history แยกกันจะหยุดให้คนตัดสินใจ ไม่แก้ conflict เอง |
+| ส่ง branch ของ task ขึ้น remote | `git push -u origin HEAD` | เป็น external write; ต้องอยู่หลัง approval และ policy ของ repo |
+| ดูภาพรวม branch/commit | `git log --oneline --graph --decorate --all -20` | ใช้ยืนยัน base, divergence และลำดับ merge |
+
+สำหรับงานที่ส่งผ่าน PR ให้สร้าง branch จาก base ที่ยืนยันแล้ว แล้ว push branch นั้นแทนการเขียน `main` โดยตรง:
+
+```bash
+git switch -c feature/<short-name>
+# แก้ + test + ตรวจ staged diff
+git push -u origin HEAD
+```
+
+#### Slice loop: จาก working tree ถึง PR
+
+หนึ่ง session ควรผูกกับหนึ่ง branch และหนึ่ง PR (ถ้า repo ใช้ PR) โดยให้แต่ละขั้นมีคำสั่งและหลักฐานที่ตรวจได้:
+
+| ช่วง | คำสั่ง/การกระทำ | หลักฐานที่ต้องส่ง |
+|---|---|---|
+| Scope | ยืนยัน branch, ไฟล์ที่อนุญาต และ non-goals | task contract ตรงกับ diff ที่คาดไว้ |
+| Inspect | `git diff -- <paths>` และ `git diff --cached --stat` | รู้ว่าอะไร unstaged/staged ก่อนแก้ |
+| Branch | `git switch -c feature/<short-name>` หรือใช้ branch ที่ผู้ดูแลกำหนด | ไม่แก้ `main`/protected branch โดยตรง |
+| Implement | แก้เฉพาะ slice แล้วรัน focused checks | test/lint/typecheck ที่ fail ได้จริงเมื่อโค้ดผิด |
+| Stage | `git add -- <paths>` เลือก path อย่างเจาะจง | `git diff --cached --name-only` ไม่มีไฟล์นอก scope |
+| Gate | `git diff --cached --check` และอ่าน staged diff | ไม่มี whitespace error, secret, generated file หรือ debug code โดยไม่ตั้งใจ |
+| Commit | `git commit -m "<imperative, one reason>"` | message อธิบายเหตุผลเดียว และ commit ไม่ปนงานอื่น |
+| Publish | `git push -u origin HEAD` เมื่อได้รับอนุญาต | URL/ชื่อ branch และ commit ที่ push ตรงกับ local |
+| PR | เปิด draft/PR พร้อม what, why, verification, risk และ rollback | CI, review และผู้อนุมัติตาม policy; agent ไม่ merge/deploy เอง |
+
+ถ้า repo ต้องใช้ `git pull`, rebase หรือ merge ให้ทำตาม policy ของ repo และบันทึก base commit/ลำดับ merge ไว้ใน task contract การขนานงานควรแยก owner และ path ให้ชัด ไม่ให้หลาย session เขียน shared config หรือ lockfile พร้อมกัน
+
+#### Contract ที่คัดลอกไปใช้ได้
+
+```text
+Git contract:
+- branch/base commit: [ชื่อ branch / base ที่อนุญาต]
+- allowed paths: [ไฟล์หรือโฟลเดอร์]
+- preserve: [งานที่มีอยู่แล้วและ invariant สำคัญ]
+- commit policy: [หนึ่งเหตุผลต่อ commit / ห้าม amend หลัง push]
+- remote/PR policy: [ห้าม push, merge หรือ deploy จนกว่าจะได้รับอนุญาต]
+- forbidden: [reset --hard, clean -fd, secret files, generated artifacts]
+- evidence: [คำสั่ง test, git diff --check, PR link, screenshot/log]
+```
+
+#### Recovery matrix: แก้พลาดโดยไม่ทำประวัติพัง
+
+ถามก่อนเสมอว่า commit ถูก push แล้วหรือยัง และการแก้ไขนั้นต้องเก็บไว้หรือไม่:
+
+| อาการ | ทางเลือกที่ปลอดภัยกว่า | ข้อควรระวัง |
+|---|---|---|
+| เผลอ stage ไฟล์ผิด | `git restore --staged -- <path>` | เอาออกจาก staging แต่ยังเก็บการแก้ใน working tree |
+| ต้องการทิ้งการแก้ที่ยังไม่ commit | สำรอง/ตรวจ diff ก่อน แล้วจึง `git restore -- <path>` | คำสั่งนี้ลบการแก้ของ path นั้น; ต้องยืนยัน target ก่อน |
+| commit ล่าสุดผิดและยังไม่ push | อ่าน `git show --stat HEAD`; amend ได้เมื่อเป็น branch ส่วนตัว | ห้าม amend ประวัติที่คนอื่นดึงไปแล้ว |
+| commit ที่ push แล้วต้องหักล้าง | `git revert <commit>` | สร้าง commit ใหม่ รักษาประวัติร่วมให้ตรวจสอบได้ |
+| merge/rebase conflict | `git status` → แก้ marker → `git diff --check` → test → `git add` → continue/commit | ถ้าไม่แน่ใจให้หยุดและส่งรายการไฟล์ที่ conflict |
+| ไม่รู้ว่า state ปัจจุบันคืออะไร | เก็บ `git status`, `git log` และ diff แล้วถามผู้ดูแล | ห้ามลอง `reset`, `clean` หรือ checkout แบบกว้างเพื่อ “แก้ให้หาย” |
+
+`git reset --hard`, `git clean -fd`, `git checkout -- .` และ `git restore .` เป็นคำสั่งที่อาจทำให้ข้อมูลหาย ควรอยู่นอก default permission ของ Devin และใช้ได้ต่อเมื่อระบุ target, สำรองหลักฐาน และได้รับ approval แล้วเท่านั้น
+
+#### PR gate สำหรับงานที่ Devin ส่งมอบ
+
+ก่อนส่งให้ human review ให้ Devin เติมข้อมูลนี้ใน PR หรือ handoff:
+
+```text
+Summary: เปลี่ยนอะไรและทำไม
+Scope: ไฟล์/โมดูลที่เปลี่ยน และสิ่งที่ไม่เปลี่ยน
+Verification: คำสั่ง/flow ที่รัน + ผลจริง
+Risk: จุดเสี่ยง, migration หรือ external state ที่เกี่ยวข้อง
+Rollback: revert commit หรือขั้นตอนกู้คืนที่ใช้ได้
+```
+
+หลักสำคัญคือ **commit เป็น checkpoint ไม่ใช่ใบอนุญาต merge**: การ push, merge, deploy, เปลี่ยน remote หรือแก้ประวัติ shared branch ต้องอยู่หลัง approval boundary ของทีมเสมอ
 
 ---
 
@@ -1081,6 +1203,8 @@ Baseline:
 ### ก่อน session แรกของ repo
 
 - [ ] เชื่อม SCM เฉพาะ repo ที่จำเป็น
+- [ ] รัน `git status --short`, บันทึก branch/base commit และยืนยันว่าไม่มีงานผู้ใช้ถูกเขียนทับ
+- [ ] ระบุ owner ของ branch, allowed paths, commit policy และ PR/remote approval
 - [ ] เปิด branch protection และ required checks
 - [ ] index repo สำหรับ Ask Devin/DeepWiki
 - [ ] snapshot build สำเร็จ
@@ -1145,12 +1269,14 @@ devin --resume
 ### ก่อน merge
 
 - [ ] อ่าน final diff
+- [ ] `git diff --check` ผ่าน และตรวจรายชื่อไฟล์เทียบ base ด้วย `git diff --name-only <base>...HEAD` (หรือ `--cached` ก่อน commit)
 - [ ] focused tests ผ่าน
 - [ ] required CI ผ่าน
 - [ ] runtime flow สำคัญผ่าน
 - [ ] dependency/schema/auth/data effects ถูก review
 - [ ] PR scope ตรง task contract
 - [ ] ไม่มี secret/PII ใน code, log หรือ attachment
+- [ ] ไม่มี generated artifact หรือ debug code ที่ไม่ตั้งใจถูก commit
 - [ ] owner ที่เหมาะสมอนุมัติ
 - [ ] rollback/recovery พร้อมเมื่อจำเป็น
 
@@ -1193,6 +1319,11 @@ devin --resume
 - [Devin Review](https://docs.devin.ai/work-with-devin/devin-review)
 - [Stacked PRs](https://docs.devin.ai/work-with-devin/stacked-prs)
 - [Session Insights](https://docs.devin.ai/product-guides/session-insights)
+
+### Git workflow ที่ใช้เป็นฐาน
+
+- [Git Field Guide — zgame555/how-to-use-git](https://github.com/zgame555/how-to-use-git)
+- [Git Documentation](https://git-scm.com/docs)
 
 ### CLI, integrations และ API
 

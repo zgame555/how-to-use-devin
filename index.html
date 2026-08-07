@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#080c0d" />
+    <meta name="description" content="Devin Field Manual: คู่มือใช้งาน Devin ให้ส่งมอบงานที่ตรวจสอบได้ ปลอดภัย และพร้อม merge" />
+    <title>Devin Field Manual — คู่มือใช้งาน Devin</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=Noto+Sans+Thai:wght@400;500;600;700;800&amp;family=Syne:wght@600;700;800&amp;display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">ข้ามไปยังเนื้อหาหลัก</a>
+
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="#top" aria-label="Devin Field Manual หน้าหลัก">
+          <span class="brand-mark" aria-hidden="true">D</span>
+          <span class="brand-lockup"><strong>DEVIN</strong><small>FIELD MANUAL</small></span>
+        </a>
+        <nav class="topnav" aria-label="เมนูหลัก">
+          <a href="#surfaces">พื้นผิว</a>
+          <a href="#workflow">Workflow</a>
+          <a href="#git-contract">Git contract</a>
+          <a href="#verify">Verify</a>
+        </nav>
+        <div class="topbar-actions">
+          <a class="read-link" href="README.md">อ่านฉบับเต็ม <span aria-hidden="true">↗</span></a>
+          <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu">
+            <span class="sr-only">เปิดเมนู</span>
+            <span class="menu-icon" aria-hidden="true"><i></i><i></i></span>
+          </button>
+        </div>
+      </div>
+      <nav id="mobile-menu" class="mobile-menu" aria-label="เมนูมือถือ">
+        <a href="#surfaces">พื้นผิว</a>
+        <a href="#contract">Task contract</a>
+        <a href="#workflow">Workflow</a>
+        <a href="#git-contract">Git contract</a>
+        <a href="#verify">Verify</a>
+        <a href="#security">Security</a>
+        <a href="#cheatsheet">Cheat sheet</a>
+      </nav>
+    </header>
+
+    <div class="page-progress" aria-hidden="true"><span data-progress></span></div>
+
+    <main id="main-content">
+      <section id="top" class="hero section-shell" aria-labelledby="hero-title">
+        <div class="hero-grid">
+          <div class="hero-copy reveal">
+            <p class="eyebrow"><span class="signal-dot" aria-hidden="true"></span> OPERATING SYSTEM / 001 · THAI EDITION</p>
+            <h1 id="hero-title">Give your agent<br /><em>the ground</em><br />to ship.</h1>
+            <p class="hero-lede">คู่มือภาคสนามสำหรับเปลี่ยน Devin จาก “ตัวช่วยเขียนโค้ด” ให้เป็น teammate ที่ทำงานบนบริบทจริง ส่งหลักฐานได้ และรู้ว่าเมื่อไรควรหยุดถาม</p>
+            <div class="hero-actions">
+              <a class="button button-primary" href="#workflow">เริ่ม workflow <span aria-hidden="true">↘</span></a>
+              <a class="button button-quiet" href="#git-contract">เปิด Git contract <span aria-hidden="true">⌘</span></a>
+            </div>
+            <div class="hero-meta" aria-label="ข้อมูลคู่มือ">
+              <span><b>17</b> บทใน README</span>
+              <span class="meta-rule" aria-hidden="true"></span>
+              <span><b>7</b> gates ต่อ session</span>
+              <span class="meta-rule" aria-hidden="true"></span>
+              <span class="meta-live"><span class="status-dot" aria-hidden="true"></span> ready</span>
+            </div>
+          </div>
+
+          <div class="hero-console reveal delay-1" aria-label="ตัวอย่าง session ของ Devin">
+            <div class="console-top">
+              <div class="window-lights" aria-hidden="true"><i></i><i></i><i></i></div>
+              <span class="console-title">~/workspace/payments</span>
+              <span class="console-id">SESSION 07</span>
+            </div>
+            <div class="console-body">
+              <div class="console-line"><span class="prompt">$</span> devin <span class="dim">--</span> fix flaky checkout test</div>
+              <div class="console-line muted"><span class="mark">↳</span> grounding repo / finding failing path</div>
+              <div class="console-line muted"><span class="mark">↳</span> plan: reproduce → patch → verify</div>
+              <div class="console-rule" aria-hidden="true"></div>
+              <div class="console-line"><span class="prompt">✓</span> 12 tests passed <span class="dim">·</span> 0 secrets staged</div>
+              <div class="console-line"><span class="prompt">✓</span> diff checked <span class="dim">·</span> draft PR ready</div>
+              <div class="console-cursor" aria-hidden="true">▋</div>
+            </div>
+            <div class="console-footer">
+              <span><span class="status-dot" aria-hidden="true"></span> SAFE TO REVIEW</span>
+              <span>base: main@8a2e1f</span>
+            </div>
+            <span class="console-sticker" aria-hidden="true">ship<br /><b>with proof</b></span>
+          </div>
+        </div>
+      </section>
+
+      <section class="signal-band" aria-label="หลักการสำคัญ">
+        <div class="section-shell signal-grid">
+          <span class="signal-label">THE BIG IDEA <b aria-hidden="true">↓</b></span>
+          <p>คุณภาพของ Devin ขึ้นกับ <strong>บริบท + สิทธิ์ + หลักฐาน</strong> พอ ๆ กับความสามารถของ model</p>
+          <span class="signal-index">01<span>/07</span></span>
+        </div>
+      </section>
+
+      <div class="section-shell content-layout">
+        <aside class="side-rail" aria-label="สารบัญคู่มือ">
+          <div class="rail-sticky">
+            <p class="rail-kicker">ON THIS PAGE</p>
+            <form class="search-box" role="search">
+              <label class="sr-only" for="doc-search">ค้นหาในคู่มือ</label>
+              <span class="search-icon" aria-hidden="true">⌕</span>
+              <input id="doc-search" type="search" placeholder="ค้นหา เช่น git diff" autocomplete="off" />
+              <kbd>/</kbd>
+            </form>
+            <p id="search-status" class="search-status" role="status" aria-live="polite"></p>
+            <nav class="section-nav" aria-label="ส่วนต่าง ๆ ในคู่มือ">
+              <a href="#surfaces" data-nav-link="surfaces" aria-current="location"><span>01</span> เลือกพื้นผิว</a>
+              <a href="#contract" data-nav-link="contract"><span>02</span> Task contract</a>
+              <a href="#workflow" data-nav-link="workflow"><span>03</span> Session loop</a>
+              <a href="#git-contract" data-nav-link="git-contract"><span>04</span> Git contract</a>
+              <a href="#verify" data-nav-link="verify"><span>05</span> Verification</a>
+              <a href="#security" data-nav-link="security"><span>06</span> Security</a>
+              <a href="#cheatsheet" data-nav-link="cheatsheet"><span>07</span> Cheat sheet</a>
+            </nav>
+            <div class="rail-note">
+              <span class="rail-note-mark" aria-hidden="true">✦</span>
+              <p><strong>จำง่าย ๆ</strong><br />อย่า merge สิ่งที่ยังอธิบายไม่ได้</p>
+            </div>
+          </div>
+        </aside>
+
+        <article class="guide-content">
+          <section id="surfaces" class="doc-section searchable reveal" data-searchable="เลือกพื้นผิว Ask Devin Cloud Devin CLI Desktop Devin Review API">
+            <div class="section-marker"><span>01</span><i></i></div>
+            <p class="section-kicker">CHOOSE THE SURFACE</p>
+            <h2>ส่งงานไปที่<br /><span>พื้นผิวที่ถูกต้อง</span></h2>
+            <p class="lead">อย่าเลือกจากหน้าจอที่เปิดอยู่ เลือกจากที่งานควรเกิดและหลักฐานที่ต้องได้เมื่อจบงาน</p>
+            <div class="surface-grid">
+              <article class="surface-card surface-ask searchable" data-searchable="Ask Devin ถาม codebase วางแผน ไม่แก้ code">
+                <div class="card-top"><span class="card-index">A / CONTEXT</span><span class="card-arrow" aria-hidden="true">↗</span></div>
+                <div class="surface-icon" aria-hidden="true">?</div>
+                <h3>Ask Devin</h3>
+                <p>ถามโครงสร้าง codebase ค้นจุดกระทบ และสร้าง task contract โดยไม่แก้ไฟล์</p>
+                <code>ask → understand</code>
+              </article>
+              <article class="surface-card surface-cloud searchable" data-searchable="Cloud Devin VM browser PR long running">
+                <div class="card-top"><span class="card-index">B / EXECUTION</span><span class="card-arrow" aria-hidden="true">↗</span></div>
+                <div class="surface-icon" aria-hidden="true">◌</div>
+                <h3>Cloud Devin</h3>
+                <p>งานต่อเนื่องที่ต้องใช้ VM, browser, service, CI หรือเปิด PR ให้จบเป็นชิ้น</p>
+                <code>agent → ship</code>
+              </article>
+              <article class="surface-card surface-local searchable" data-searchable="Devin CLI Desktop local terminal edit">
+                <div class="card-top"><span class="card-index">C / LOCAL</span><span class="card-arrow" aria-hidden="true">↗</span></div>
+                <div class="surface-icon" aria-hidden="true">⌘</div>
+                <h3>CLI / Desktop</h3>
+                <p>coding loop บนเครื่องเรา สำรวจ แก้เร็ว ตรวจ diff และ handoff ไป cloud เมื่อจำเป็น</p>
+                <code>local → focused diff</code>
+              </article>
+              <article class="surface-card surface-review searchable" data-searchable="Devin Review API automation review metrics">
+                <div class="card-top"><span class="card-index">D / CONTROL</span><span class="card-arrow" aria-hidden="true">↗</span></div>
+                <div class="surface-icon" aria-hidden="true">◎</div>
+                <h3>Review / API</h3>
+                <p>review diff, หา risk หรือสร้าง session จาก ticket, CI, schedule และ webhook</p>
+                <code>evidence → scale</code>
+              </article>
+            </div>
+          </section>
+
+          <section id="contract" class="doc-section searchable reveal" data-searchable="task contract prompt outcome constraints non-goals acceptance criteria">
+            <div class="section-marker"><span>02</span><i></i></div>
+            <p class="section-kicker">THE BRIEF IS THE INTERFACE</p>
+            <h2>เขียนงานให้เป็น<br /><span>สัญญาที่ตรวจได้</span></h2>
+            <p class="lead">Prompt ที่ดีไม่ใช่ prompt ที่ยาวที่สุด แต่คือ prompt ที่ทำให้ Devin รู้ขอบเขต, invariant และเส้นชัย</p>
+            <div class="contract-layout">
+              <div class="contract-copy">
+                <div class="contract-rule"><span>01</span><p><strong>Outcome เดียว</strong><br />บอกผลลัพธ์ที่ต้องเกิด ไม่ใช่รายการความอยากทั้งหมด</p></div>
+                <div class="contract-rule"><span>02</span><p><strong>Context ที่ชี้เป้า</strong><br />ระบุ repo, path, reference และ failing evidence</p></div>
+                <div class="contract-rule"><span>03</span><p><strong>Done ที่พิสูจน์ได้</strong><br />บอกคำสั่ง test, flow หรือ artifact ที่ต้องส่ง</p></div>
+              </div>
+              <figure class="code-card prompt-card">
+                <div class="code-head"><span>task-contract.txt</span><button class="copy-button" type="button" data-copy-target="prompt-example">copy</button></div>
+                <pre id="prompt-example"><code><span class="code-dim">ใน</span> [repo / path] <span class="code-dim">ให้</span> [outcome]
+
+ใช้ [reference / pattern / issue] <span class="code-dim">เป็นบริบท</span>
+รักษา [invariants / compatibility]
+ห้าม [non-goals / destructive actions]
+
+<span class="code-green">เสร็จเมื่อ:</span>
+- [focused test] ผ่าน
+- [lint / typecheck / build] ผ่าน
+- [runtime flow / screenshot] ตรง acceptance criteria
+
+<span class="code-amber">ถ้าต้องเปลี่ยน schema, API, merge หรือ deploy ให้หยุดถามก่อน</span></code></pre>
+              </figure>
+            </div>
+          </section>
+
+          <section id="workflow" class="doc-section searchable reveal" data-searchable="workflow session scope ground plan execute verify review learn">
+            <div class="section-marker"><span>03</span><i></i></div>
+            <p class="section-kicker">THE SESSION LOOP</p>
+            <h2>หนึ่ง session<br /><span>หนึ่งวงจรที่ปิดได้</span></h2>
+            <p class="lead">ให้ Devin เคลื่อนจากคำถามไปสู่หลักฐานเป็นลำดับ ถ้า check ไม่ผ่าน ให้ย้อนกลับไป reproduce ไม่ใช่ขยาย scope</p>
+            <div class="workflow-track" role="list" aria-label="เจ็ดขั้นตอนของ session">
+              <div class="workflow-step is-active" role="listitem"><span>01</span><strong>Scope</strong><small>outcome<br />non-goals</small></div>
+              <div class="workflow-step" role="listitem"><span>02</span><strong>Ground</strong><small>files<br />logs / refs</small></div>
+              <div class="workflow-step" role="listitem"><span>03</span><strong>Plan</strong><small>approach<br />risks</small></div>
+              <div class="workflow-step" role="listitem"><span>04</span><strong>Execute</strong><small>small<br />diff</small></div>
+              <div class="workflow-step" role="listitem"><span>05</span><strong>Verify</strong><small>tests<br />runtime</small></div>
+              <div class="workflow-step" role="listitem"><span>06</span><strong>Review</strong><small>diff<br />human</small></div>
+              <div class="workflow-step" role="listitem"><span>07</span><strong>Learn</strong><small>insights<br />update</small></div>
+            </div>
+            <div class="callout callout-lime">
+              <span class="callout-icon" aria-hidden="true">✓</span>
+              <p><strong>จุดควบคุม:</strong> เมื่อหลักฐานยังไม่ผ่าน ให้ลด scope หรือกลับไปหา root cause อย่าเพิ่ม model, agent หรือ permission เพื่อกลบสัญญาณ</p>
+            </div>
+          </section>
+
+          <section id="git-contract" class="doc-section searchable reveal" data-searchable="Git contract branch status staging commit remote fetch pull push PR recovery">
+            <div class="section-marker"><span>04</span><i></i></div>
+            <p class="section-kicker">VERSION CONTROL, WITH A BRAKE</p>
+            <h2>Git contract<br /><span>ให้ทุก diff มีเจ้าของ</span></h2>
+            <p class="lead">Git คือเส้นทางของหลักฐาน: working tree → staging → local repository → remote/PR ให้ Devin อ่าน state ก่อนแตะไฟล์ และขอ approval ก่อน external write</p>
+            <div class="git-layout">
+              <figure class="code-card terminal-card">
+                <div class="code-head"><span>preflight.sh</span><button class="copy-button" type="button" data-copy-target="preflight">copy</button></div>
+                <pre id="preflight"><code><span class="code-dim"># read-only preflight</span>
+git status --short
+git branch --show-current
+git log --oneline --decorate -5
+git diff --stat
+git diff --cached --stat
+
+<span class="code-green"># stage exact paths only</span>
+git add -- path/to/file
+git diff --cached --check</code></pre>
+              </figure>
+              <div class="git-principles">
+                <article class="principle-card"><span class="principle-number">A</span><div><h3>One session → one branch</h3><p>แยก owner และ base commit ให้ชัด อย่าแก้ <code>main</code> โดยตรง</p></div></article>
+                <article class="principle-card"><span class="principle-number">B</span><div><h3>One commit → one reason</h3><p>อ่าน staged diff ก่อน commit และไม่ปน generated file หรือ secret</p></div></article>
+                <article class="principle-card"><span class="principle-number">C</span><div><h3>Push ≠ merge</h3><p>PR ต้องมี what, why, verification, risk และ rollback ก่อน human review</p></div></article>
+              </div>
+            </div>
+            <div class="remote-grid" aria-label="ความต่างของคำสั่ง remote">
+              <article class="remote-card"><span class="remote-command">fetch</span><p>รับ refs ล่าสุดโดยไม่แตะ working tree</p><code>git fetch origin</code></article>
+              <article class="remote-card"><span class="remote-command">pull</span><p>รวมแบบ fast-forward เท่านั้น ให้ conflict หยุดรอคน</p><code>git pull --ff-only origin main</code></article>
+              <article class="remote-card"><span class="remote-command">push</span><p>เขียนขึ้น remote ต้องอยู่หลัง approval</p><code>git push -u origin HEAD</code></article>
+              <article class="remote-card remote-warning"><span class="remote-command">revert</span><p>หักล้าง commit ที่ push แล้วโดยรักษาประวัติร่วม</p><code>git revert &lt;commit&gt;</code></article>
+            </div>
+            <details class="details-card">
+              <summary>Recovery matrix: ถ้า Git state ผิด ควรทำอะไร?</summary>
+              <div class="details-content">
+                <p><code>git restore --staged -- path</code> เอาไฟล์ออกจาก staging โดยเก็บการแก้ไว้; conflict ให้เริ่มจาก <code>git status</code> แล้วแก้ marker, รัน test, ตรวจ <code>git diff --check</code> และค่อย continue</p>
+                <p class="warning-text">อย่าใช้ <code>git reset --hard</code>, <code>git clean -fd</code> หรือ <code>git restore .</code> เพื่อ “แก้ให้หาย” หากยังไม่ได้ตรวจ target และขอ approval</p>
+              </div>
+            </details>
+          </section>
+
+          <section id="verify" class="doc-section searchable reveal" data-searchable="verify verification test lint typecheck build runtime review definition of done">
+            <div class="section-marker"><span>05</span><i></i></div>
+            <p class="section-kicker">EVIDENCE OVER VIBES</p>
+            <h2>พิสูจน์งานก่อน<br /><span>พูดว่าเสร็จ</span></h2>
+            <p class="lead">“Devin บอกว่าเสร็จ” เป็นสถานะของ agent ไม่ใช่หลักฐานว่า behavior ถูก</p>
+            <div class="verify-layout">
+              <div class="verification-ladder" aria-label="ลำดับการตรวจสอบ">
+                <div class="verify-row"><span>01</span><strong>Static</strong><small>lint · format · typecheck · compile</small><b>01</b></div>
+                <div class="verify-row"><span>02</span><strong>Focused</strong><small>unit / integration ที่ครอบคลุมสิ่งเปลี่ยน</small><b>02</b></div>
+                <div class="verify-row"><span>03</span><strong>Regression</strong><small>suite และ CI ที่เกี่ยวข้อง</small><b>03</b></div>
+                <div class="verify-row"><span>04</span><strong>Runtime</strong><small>endpoint · browser · mobile viewport</small><b>04</b></div>
+                <div class="verify-row verify-final"><span>05</span><strong>Review</strong><small>final diff · risk · human approval</small><b>✓</b></div>
+              </div>
+              <div class="done-card">
+                <div class="card-top"><span class="card-index">DEFINITION OF DONE</span><span class="done-badge">GATE 05</span></div>
+                <ul class="check-list">
+                  <li><span aria-hidden="true">✓</span> acceptance criteria ผูกกับหลักฐาน</li>
+                  <li><span aria-hidden="true">✓</span> focused checks และ required CI ผ่าน</li>
+                  <li><span aria-hidden="true">✓</span> final diff ไม่มีงานนอก scope</li>
+                  <li><span aria-hidden="true">✓</span> PR อธิบาย what / why / risk / verification</li>
+                  <li><span aria-hidden="true">✓</span> rollback พร้อมเมื่อการเปลี่ยนย้อนยาก</li>
+                </ul>
+              </div>
+            </div>
+          </section>
+
+          <section id="security" class="doc-section searchable reveal" data-searchable="security secrets least privilege approval bypass external content guardrails">
+            <div class="section-marker"><span>06</span><i></i></div>
+            <p class="section-kicker">BOUNDARIES, NOT VIBES</p>
+            <h2>ให้สิทธิ์เท่าที่จำเป็น<br /><span>แล้วทำให้การหยุดถามชัด</span></h2>
+            <p class="lead">Permission mode ที่ดีไม่ได้ทำให้ agent ทำได้ทุกอย่าง แต่ทำให้สิ่งที่ทำได้มีขอบเขตและ audit ได้</p>
+            <div class="security-grid">
+              <article class="security-card security-safe searchable" data-searchable="least privilege read only">
+                <span class="security-icon" aria-hidden="true">◈</span>
+                <h3>Least privilege</h3>
+                <p>เริ่ม Normal/Accept Edits, จำกัด repo และเลือก path ให้แคบก่อนเพิ่มสิทธิ์</p>
+                <span class="security-tag">DEFAULT</span>
+              </article>
+              <article class="security-card security-warn searchable" data-searchable="secrets credentials OIDC">
+                <span class="security-icon" aria-hidden="true">⌁</span>
+                <h3>Secrets stay out</h3>
+                <p>ใช้ secret store/OIDC, ตรวจ staged diff และอย่าแนบ token ใน log หรือ screenshot</p>
+                <span class="security-tag">PROTECT</span>
+              </article>
+              <article class="security-card security-stop searchable" data-searchable="approval merge deploy production bypass">
+                <span class="security-icon" aria-hidden="true">!</span>
+                <h3>Stop at the boundary</h3>
+                <p>schema, public API, production, remote write, merge และ deploy ต้องมี approval</p>
+                <span class="security-tag">ASK FIRST</span>
+              </article>
+            </div>
+          </section>
+
+          <section id="cheatsheet" class="doc-section searchable reveal" data-searchable="cheat sheet commands CLI prompt status branch diff commit test">
+            <div class="section-marker"><span>07</span><i></i></div>
+            <p class="section-kicker">KEEP THIS NEARBY</p>
+            <h2>Cheat sheet<br /><span>คำสั่งที่ควรอยู่ใกล้มือ</span></h2>
+            <p class="lead">ไม่ต้องจำทั้งหมด เริ่มจากคำสั่งที่ช่วยให้เห็น state, ทำ diff เล็ก และส่งหลักฐานกลับมา</p>
+            <div class="command-grid">
+              <button class="command-chip searchable" type="button" data-copy="git status --short" data-searchable="git status state"><code>git status --short</code><span>อ่าน state</span></button>
+              <button class="command-chip searchable" type="button" data-copy="git switch -c feature/<short-name>" data-searchable="git switch branch"><code>git switch -c …</code><span>สร้าง branch</span></button>
+              <button class="command-chip searchable" type="button" data-copy="git diff --check" data-searchable="git diff check"><code>git diff --check</code><span>ตรวจ whitespace</span></button>
+              <button class="command-chip searchable" type="button" data-copy="git diff --cached --name-only" data-searchable="git diff cached files"><code>git diff --cached …</code><span>ตรวจ staged</span></button>
+              <button class="command-chip searchable" type="button" data-copy="git log --oneline --graph --decorate --all -20" data-searchable="git log history"><code>git log --oneline …</code><span>ดูประวัติ</span></button>
+              <button class="command-chip searchable" type="button" data-copy="git revert <commit>" data-searchable="git revert recovery"><code>git revert …</code><span>หักล้างอย่างปลอดภัย</span></button>
+            </div>
+            <div class="final-cta">
+              <div>
+                <span class="mini-label">NEXT MOVE</span>
+                <h3>เริ่มจาก slice เล็ก<br />แล้วปิดวงจรให้ครบ</h3>
+                <p>อ่านรายละเอียดทั้งหมดใน README พร้อม CLI, API, security, billing และ use cases</p>
+              </div>
+              <a class="button button-primary" href="README.md">เปิดคู่มือฉบับเต็ม <span aria-hidden="true">↗</span></a>
+            </div>
+          </section>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="section-shell footer-grid">
+        <div>
+          <a class="brand footer-brand" href="#top" aria-label="กลับไปด้านบน"><span class="brand-mark" aria-hidden="true">D</span><span class="brand-lockup"><strong>DEVIN</strong><small>FIELD MANUAL</small></span></a>
+          <p>คู่มือภาษาไทยสำหรับมอบหมายงานให้ agent อย่างมีบริบท มีขอบเขต และมีหลักฐาน</p>
+        </div>
+        <div class="footer-col"><span>อ่านต่อ</span><a href="README.md">README ฉบับเต็ม ↗</a><a href="https://docs.devin.ai/" target="_blank" rel="noreferrer">Devin Docs ↗</a></div>
+        <div class="footer-col"><span>กลับไปดู</span><a href="#top">ด้านบน ↑</a><a href="#cheatsheet">Cheat sheet ↑</a></div>
+      </div>
+      <div class="section-shell footer-bottom"><span>CONTEXT · CONTROL · PROOF</span><span>devin field manual / 2026</span></div>
+    </footer>
+
+    <div class="toast" role="status" aria-live="polite" data-toast>คัดลอกแล้ว</div>
+  </body>
+</html>

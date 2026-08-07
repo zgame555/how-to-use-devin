@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title>Devin Field Manual</title>
+  <rect width="64" height="64" rx="14" fill="#caff6b" />
+  <path d="M19 12h13c12 0 19 8 19 20s-7 20-19 20H19V12Zm12 31c6 0 10-4 10-11s-4-11-10-11h-3v22h3Z" fill="#080c0d" />
+</svg>
